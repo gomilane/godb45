@@ -4,3 +4,4 @@
 ## Step 03: Log storage
 ## Step 04: Log storage fsync
 ## Step 05: Checksum
+## Step 06: Data Types (int64 and str)
