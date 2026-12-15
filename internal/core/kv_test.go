@@ -1,15 +1,20 @@
 package core
 
 import (
+	"os"
 	"testing"
 
 	. "github.com/smartystreets/goconvey/convey"
 )
 
 func TestKVSpec(t *testing.T) {
+	filename := "test.dat"
 
 	Convey("Given an KV instance", t, func() {
 		kv := NewKV()
+		kv.Open(filename)
+		defer kv.Close()
+		defer os.Remove(filename)
 		kv.Set([]byte("key"), []byte("value"))
 
 		Convey("When Get is called with an existing key", func() {
@@ -35,6 +40,9 @@ func TestKVSpec(t *testing.T) {
 
 	Convey("Given an KV instance", t, func() {
 		kv := NewKV()
+		kv.Open(filename)
+		defer kv.Close()
+		defer os.Remove(filename)
 		kv.Set([]byte("key"), []byte("value"))
 
 		Convey("When Set is called with an existing key", func() {
@@ -58,6 +66,9 @@ func TestKVSpec(t *testing.T) {
 
 	Convey("Given an KV instance", t, func() {
 		kv := NewKV()
+		kv.Open(filename)
+		defer kv.Close()
+		defer os.Remove(filename)
 		kv.Set([]byte("key"), []byte("value"))
 
 		Convey("When Delete is called with an existing key", func() {
@@ -75,6 +86,26 @@ func TestKVSpec(t *testing.T) {
 			Convey("The values should be as expected", func() {
 				So(deleted, ShouldBeFalse)
 				So(err, ShouldBeNil)
+			})
+		})
+	})
+
+	Convey("Given an KV instance", t, func() {
+		kv := NewKV()
+
+		Convey("When Open is called with an invalid path", func() {
+			err := kv.Open("/root/test.dat")
+
+			Convey("The values should be as expected", func() {
+				So(err, ShouldNotBeNil)
+			})
+		})
+
+		Convey("When Close is called with invalid instance", func() {
+			err := kv.Close()
+
+			Convey("The values should be as expected", func() {
+				So(err, ShouldNotBeNil)
 			})
 		})
 	})
