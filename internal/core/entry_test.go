@@ -15,7 +15,7 @@ func TestEntrySpec(t *testing.T) {
 			value:   []byte("value"),
 			deleted: false,
 		}
-		expected := []byte{0x00, 0x03, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 'k', 'e', 'y', 'v', 'a', 'l', 'u', 'e'}
+		expected := []byte{0xd0, 0x1e, 0xf3, 0xdb, 0x00, 0x03, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 'k', 'e', 'y', 'v', 'a', 'l', 'u', 'e'}
 
 		Convey("When Encode is called", func() {
 			data := entry.Encode()
@@ -30,7 +30,7 @@ func TestEntrySpec(t *testing.T) {
 			key:     []byte("key"),
 			deleted: true,
 		}
-		expected := []byte{0x01, 0x03, 0x00, 0x00, 0x00, 'k', 'e', 'y'}
+		expected := []byte{0xd1, 0xb7, 0xb1, 0xed, 0x01, 0x03, 0x00, 0x00, 0x00, 'k', 'e', 'y'}
 
 		Convey("When Encode is called", func() {
 			data := entry.Encode()
@@ -46,7 +46,7 @@ func TestEntrySpec(t *testing.T) {
 			value:   []byte("value"),
 			deleted: false,
 		}
-		data := []byte{0x00, 0x03, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 'k', 'e', 'y', 'v', 'a', 'l', 'u', 'e'}
+		data := []byte{0xd0, 0x1e, 0xf3, 0xdb, 0x00, 0x03, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 'k', 'e', 'y', 'v', 'a', 'l', 'u', 'e'}
 
 		Convey("When Decode is called", func() {
 			r := bytes.NewReader(data)
@@ -66,7 +66,7 @@ func TestEntrySpec(t *testing.T) {
 			value:   []byte("value"),
 			deleted: false,
 		}
-		data := []byte{0x01, 0x03, 0x00, 0x00, 0x00, 'k', 'e', 'y'}
+		data := []byte{0xd1, 0xb7, 0xb1, 0xed, 0x01, 0x03, 0x00, 0x00, 0x00, 'k', 'e', 'y'}
 
 		Convey("When Decode is called", func() {
 			r := bytes.NewReader(data)
@@ -139,6 +139,24 @@ func TestEntrySpec(t *testing.T) {
 			err := entry.Decode(r)
 			Convey("The values should be as expected", func() {
 				So(err, ShouldNotBeNil)
+			})
+		})
+	})
+
+	Convey("Given an Entry instance", t, func() {
+		entry := &Entry{
+			key:     []byte("key"),
+			value:   []byte("value"),
+			deleted: false,
+		}
+		data := []byte{0xd0, 0xb7, 0xb1, 0xed, 0x01, 0x03, 0x00, 0x00, 0x00, 'k', 'e', 'y'}
+
+		Convey("When Decode is called with bad checksum", func() {
+			r := bytes.NewReader(data)
+			err := entry.Decode(r)
+			Convey("The values should be as expected", func() {
+				So(err, ShouldNotBeNil)
+				So(err, ShouldEqual, ErrChecksumMismatch)
 			})
 		})
 	})

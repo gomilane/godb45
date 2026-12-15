@@ -3,3 +3,4 @@
 ## Step 02: Binary serialization
 ## Step 03: Log storage
 ## Step 04: Log storage fsync
+## Step 05: Checksum
