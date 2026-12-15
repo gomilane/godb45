@@ -10,7 +10,7 @@ type Log struct {
 }
 
 func (it *Log) Open(path string) (err error) {
-	it.fp, err = os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0644)
+	it.fp, err = openFileSync(path)
 	return
 }
 
@@ -22,6 +22,10 @@ func (it *Log) Close() (err error) {
 func (it *Log) Write(e *Entry) (err error) {
 	data := e.Encode()
 	_, err = it.fp.Write(data)
+	if err != nil {
+		return
+	}
+	err = it.fp.Sync()
 	return
 }
 

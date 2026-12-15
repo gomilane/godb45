@@ -2,3 +2,4 @@
 ## Step 01: Add Key Value interface and implementation
 ## Step 02: Binary serialization
 ## Step 03: Log storage
+## Step 04: Log storage fsync
