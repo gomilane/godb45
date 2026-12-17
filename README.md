@@ -5,3 +5,4 @@
 ## Step 04: Log storage fsync
 ## Step 05: Checksum
 ## Step 06: Data Types (int64 and str)
+## Step 07: Table schema
