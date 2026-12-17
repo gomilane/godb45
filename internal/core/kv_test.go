@@ -62,6 +62,24 @@ func TestKVSpec(t *testing.T) {
 				So(err, ShouldBeNil)
 			})
 		})
+
+		Convey("When SetEx is called with an existing key", func() {
+			updated, err := kv.SetEx([]byte("key"), []byte("value"), ModeInsert)
+
+			Convey("The values should be as expected", func() {
+				So(updated, ShouldBeFalse)
+				So(err, ShouldBeNil)
+			})
+		})	
+		
+		Convey("When SetEx is called with non existing key", func() {
+			updated, err := kv.SetEx([]byte("key1"), []byte("value"), ModeUpdate)
+
+			Convey("The values should be as expected", func() {
+				So(updated, ShouldBeFalse)
+				So(err, ShouldBeNil)
+			})
+		})			
 	})
 
 	Convey("Given an KV instance", t, func() {

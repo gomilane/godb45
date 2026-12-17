@@ -2,12 +2,21 @@ package core
 
 import "bytes"
 
+type UpdateMode uint8
+
+const (
+	ModeUpsert UpdateMode = iota // insert or update
+	ModeInsert                   // insert only
+	ModeUpdate                   // update only
+)
+
 type KVLog interface {
 	Open(path string) (err error)
 	Set(key, value []byte) (updated bool, err error)
 	Get(key []byte) (value []byte, ok bool, err error)
 	Delete(key []byte) (deleted bool, err error)
 	Close() (err error)
+	SetEx(key, value []byte, mode UpdateMode) (updated bool, err error)
 }
 
 type kv struct {
@@ -23,20 +32,7 @@ func NewKV() KVLog {
 }
 
 func (it *kv) Set(key, value []byte) (updated bool, err error) {
-	data, ok := it.store[string(key)]
-	updated = !ok || !bytes.Equal(data, value)
-	if updated {
-		e := &Entry{
-			key:     key,
-			value:   value,
-			deleted: false,
-		}
-		err = it.log.Write(e)
-		if err != nil {
-			return
-		}
-		it.store[string(key)] = value
-	}
+	updated, err = it.SetEx(key, value, ModeUpsert)
 	return
 }
 
@@ -84,5 +80,33 @@ func (it *kv) Open(path string) (err error) {
 
 func (it *kv) Close() (err error) {
 	err = it.log.Close()
+	return
+}
+
+func (it *kv) SetEx(key, value []byte, mode UpdateMode) (updated bool, err error) {
+	data, ok := it.store[string(key)]
+	switch mode {
+	case ModeInsert:
+		updated = !ok
+	case ModeUpdate:
+		updated = ok && !bytes.Equal(data, value)
+	case ModeUpsert:
+		updated = !ok || !bytes.Equal(data, value)
+	default:
+		return
+	}
+
+	if updated {
+		e := &Entry{
+			key:     key,
+			value:   value,
+			deleted: false,
+		}
+		err = it.log.Write(e)
+		if err != nil {
+			return
+		}
+		it.store[string(key)] = value
+	}
 	return
 }
