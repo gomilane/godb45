@@ -7,3 +7,4 @@
 ## Step 06: Data Types (int64 and str)
 ## Step 07: Table schema
 ## Step 08: Update modes (insert/update/upsert)
+## Step 09: Add CRUD operations
